@@ -59,7 +59,7 @@ Sound is one of the biggest levers for making a slot game feel tactile rather th
 2. Open **File > Build Settings**, verify `MainMenuScene` (`0`) and `SampleScene` (`1`) are checked, and switch the platform to **WebGL**.
 3. Export to `Slot Machine Assignment/Build` (back up `Slot Machine Assignment/Build/index.html` and `Slot Machine Assignment/Build/TemplateData/` first if Unity overwrites the template, or copy only the `Build/` binary folder).
 
-### 2. Running on Localhost
+### 2. Running Locally
 
 The WebGL build in `Slot Machine Assignment/Build` uses Brotli compression (`.br` files), so opening `index.html` directly from the filesystem (`file://`) or with a basic static server that does not set `Content-Encoding: br` will fail to load.
 
@@ -75,11 +75,9 @@ Or:
 npm start
 ```
 
-On Windows, you can also double-click `run-webgl.bat`.
+On Windows, you can also double-click `run-webgl.bat` (or set the `PORT` environment variable to customize the port).
 
-Then open **http://localhost:8080** (or **http://localhost:8080/projects/slot-game**) in your browser (override the port with the `PORT` environment variable if needed).
-
-- **Pure Cabinet Mode:** Append `?hud=0` (e.g., `http://localhost:8080/?hud=0`) to hide the case-study tabs, metadata strip, and telemetry sidebar.
+- **Showcase Routes:** Supports `/` (default showcase), `/projects/slot-game` (case-study route), and `?hud=0` (Pure Cabinet Mode, hiding the case-study tabs, metadata strip, and telemetry sidebar).
 - **Live JS <-> Unity Telemetry:** [`SlotTelemetry.jslib`](Slot%20Machine%20Assignment/Assets/Plugins/WebGL/SlotTelemetry.jslib) and [`SlotTelemetryBridge.cs`](Slot%20Machine%20Assignment/Assets/Scripts/SlotTelemetryBridge.cs) are wired into `SlotMachine` and `MainMenuManager`. Rebuild WebGL from **Unity 2022.3 LTS** into `Slot Machine Assignment/Build` whenever you update C# scripts so the compiled `.wasm.br` streams live events to the browser sidebar.
 
 ### 3. Deploying to Vercel
