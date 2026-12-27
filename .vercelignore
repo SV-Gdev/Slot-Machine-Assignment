@@ -1,0 +1,23 @@
+.git
+.vercel
+.env*
+dist
+.vs
+Slot Machine Assignment/.vs
+Slot Machine Assignment/Library
+Slot Machine Assignment/Temp
+Slot Machine Assignment/Logs
+Slot Machine Assignment/obj
+Slot Machine Assignment/UserSettings
+Slot Machine Assignment/Assets/Plugins
+Slot Machine Assignment/Assets/Prefabs
+Slot Machine Assignment/Assets/Scenes
+Slot Machine Assignment/Assets/Scripts
+Slot Machine Assignment/Assets/TextMesh Pro
+Slot Machine Assignment/Assets/UI
+Slot Machine Assignment/Assets/Assets
+*.csproj
+*.sln
+*.vsidx
+*.jpg
+!Slot Machine Assignment/Build/TemplateData/bg-casino.jpg
