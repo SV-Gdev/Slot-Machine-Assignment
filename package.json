@@ -1,0 +1,9 @@
+{
+  "name": "slot-machine-assignment-webgl",
+  "version": "1.0.0",
+  "description": "Localhost HTTP server for the Unity WebGL build of Slot Machine Assignment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
