@@ -1,5 +1,8 @@
 # SlotGame (Unity 2D/UI Slot Machine)
 
+> **Live WebGL Demo:** **[https://slotmachine-wheat.vercel.app/](https://slotmachine-wheat.vercel.app/)**  
+> Case-Study Route: **[`/projects/slot-game`](https://slotmachine-wheat.vercel.app/projects/slot-game)** &bull; Pure Cabinet Mode: **[`?hud=0`](https://slotmachine-wheat.vercel.app/?hud=0)**
+
 A modular 2D/UI slot machine game built in **Unity 2022.3 LTS** featuring a multi-scene flow (`MainMenuScene` -> `SampleScene`), weighted reel outcomes, free-spin rewards, audio-synchronized UI locking, and WebGL build support.
 
 ## Overview
@@ -48,11 +51,19 @@ Sound is one of the biggest levers for making a slot game feel tactile rather th
 - **Free-Spin Mode Shift:** Slightly duck or filter `BackgroundMusic` during free-spin streaks and play a celebratory sting when `freeSpinsRemaining` activates.
 - **Ducking & Anti-Overlap:** Route `feedbackAudioSource` and `BackgroundMusic` cleanly so voice lines never get buried, and keep `WaitForOutcomeAudio` bounded by `clipLength` so a failed WebGL decode can never soft-lock `BetMenu`.
 
-## Running the WebGL Build on Localhost
+## Building & Running the WebGL Build
+
+### 1. Rebuilding WebGL from Unity (Optional)
+
+1. Open `Slot Machine Assignment/` in **Unity 2022.3 LTS** with **WebGL Build Support** installed.
+2. Open **File > Build Settings**, verify `MainMenuScene` (`0`) and `SampleScene` (`1`) are checked, and switch the platform to **WebGL**.
+3. Export to `Slot Machine Assignment/Build` (back up `Slot Machine Assignment/Build/index.html` and `Slot Machine Assignment/Build/TemplateData/` first if Unity overwrites the template, or copy only the `Build/` binary folder).
+
+### 2. Running on Localhost
 
 The WebGL build in `Slot Machine Assignment/Build` uses Brotli compression (`.br` files), so opening `index.html` directly from the filesystem (`file://`) or with a basic static server that does not set `Content-Encoding: br` will fail to load.
 
-Use the included Node.js server (`server.js`), which serves `Slot Machine Assignment/Build` with the required `Content-Encoding: br` and `application/wasm` headers:
+Use the included Node.js server (`server.js`), which serves `Slot Machine Assignment/Build` with the required `Content-Encoding: br` / `gzip` and `application/wasm` headers:
 
 ```bash
 node server.js
@@ -70,3 +81,13 @@ Then open **http://localhost:8080** (or **http://localhost:8080/projects/slot-ga
 
 - **Pure Cabinet Mode:** Append `?hud=0` (e.g., `http://localhost:8080/?hud=0`) to hide the case-study tabs, metadata strip, and telemetry sidebar.
 - **Live JS <-> Unity Telemetry:** [`SlotTelemetry.jslib`](Slot%20Machine%20Assignment/Assets/Plugins/WebGL/SlotTelemetry.jslib) and [`SlotTelemetryBridge.cs`](Slot%20Machine%20Assignment/Assets/Scripts/SlotTelemetryBridge.cs) are wired into `SlotMachine` and `MainMenuManager`. Rebuild WebGL from **Unity 2022.3 LTS** into `Slot Machine Assignment/Build` whenever you update C# scripts so the compiled `.wasm.br` streams live events to the browser sidebar.
+
+### 3. Deploying to Vercel
+
+This repo includes [`vercel.json`](vercel.json) and [`scripts/build-vercel.js`](scripts/build-vercel.js), which stage the WebGL build and audio clips into `dist/` via `npm run build` and apply the required Brotli/Gzip `Content-Encoding` and `application/wasm` headers automatically.
+
+- Live deployment: **[https://slotmachine-wheat.vercel.app/](https://slotmachine-wheat.vercel.app/)**
+- To redeploy via CLI:
+  ```bash
+  npx vercel --prod
+  ```
