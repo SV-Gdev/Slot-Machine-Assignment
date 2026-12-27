@@ -36,8 +36,14 @@ namespace SlotGame
             }
         }
 
+        private void Start()
+        {
+            SlotTelemetryBridge.PublishState("MainMenuScene", 0, 0, false, false, "Main Menu");
+        }
+
         public void OnPlayClicked()
         {
+            SlotTelemetryBridge.PublishEvent("scene", "MainMenuScene -> SampleScene", 0, 0, 0, 0);
             SceneManager.LoadScene(gameSceneName);
         }
 

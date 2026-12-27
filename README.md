@@ -66,4 +66,7 @@ npm start
 
 On Windows, you can also double-click `run-webgl.bat`.
 
-Then open **http://localhost:8080** in your browser (override the port with the `PORT` environment variable if needed).
+Then open **http://localhost:8080** (or **http://localhost:8080/projects/slot-game**) in your browser (override the port with the `PORT` environment variable if needed).
+
+- **Pure Cabinet Mode:** Append `?hud=0` (e.g., `http://localhost:8080/?hud=0`) to hide the case-study tabs, metadata strip, and telemetry sidebar.
+- **Live JS <-> Unity Telemetry:** [`SlotTelemetry.jslib`](Slot%20Machine%20Assignment/Assets/Plugins/WebGL/SlotTelemetry.jslib) and [`SlotTelemetryBridge.cs`](Slot%20Machine%20Assignment/Assets/Scripts/SlotTelemetryBridge.cs) are wired into `SlotMachine` and `MainMenuManager`. Rebuild WebGL from **Unity 2022.3 LTS** into `Slot Machine Assignment/Build` whenever you update C# scripts so the compiled `.wasm.br` streams live events to the browser sidebar.

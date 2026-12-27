@@ -39,6 +39,7 @@ namespace SlotGame
         {
             SeedInitialReels();
             SyncCreditsUI();
+            PublishTelemetryState(false, false, "Ready");
         }
 
         private void SeedInitialReels()
@@ -78,6 +79,8 @@ namespace SlotGame
         {
             IsSpinning = true;
             betMenu?.SetInteractable(false);
+            PublishTelemetryState(true, true, "Locked for VO (insufficientCreditsClip)");
+            SlotTelemetryBridge.PublishEvent("insufficient", message, credits, freeSpinsRemaining, 0, 0);
 
             float clipDuration = slotFeedback != null
                 ? slotFeedback.ShowInsufficientCreditsMessage(message)
@@ -90,24 +93,28 @@ namespace SlotGame
 
             IsSpinning = false;
             betMenu?.SetInteractable(true);
+            PublishTelemetryState(false, false, "Ready");
         }
 
         private IEnumerator SpinSequence(int betAmount)
         {
             IsSpinning = true;
             betMenu?.SetInteractable(false);
+            PublishTelemetryState(true, true, "Spinning Reels");
 
             if (freeSpinsRemaining > 0)
             {
                 freeSpinsRemaining--;
                 SyncCreditsUI();
                 slotFeedback?.ShowMessage($"Free Spin! ({freeSpinsRemaining} left)");
+                SlotTelemetryBridge.PublishEvent("spin", $"Free Spin! ({freeSpinsRemaining} left)", credits, freeSpinsRemaining, 0, 0);
             }
             else
             {
                 credits = Mathf.Max(0, credits - betAmount);
                 SyncCreditsUI();
                 slotFeedback?.ShowMessage($"Bet {betAmount}G");
+                SlotTelemetryBridge.PublishEvent("spin", $"Bet {betAmount}G", credits, freeSpinsRemaining, betAmount, 0);
             }
 
             leverAnimator?.Pull();
@@ -134,15 +141,28 @@ namespace SlotGame
                 SyncCreditsUI();
 
                 string bonusText = hit.freeSpins > 0 ? $" +{hit.freeSpins}FS" : "";
+                string winMessage = $"{hit.name} 3x +{payout}G{bonusText}";
                 outcomeDuration = slotFeedback != null
-                    ? slotFeedback.ShowWinMessage($"{hit.name} 3x +{payout}G{bonusText}")
+                    ? slotFeedback.ShowWinMessage(winMessage)
                     : 0f;
+
+                SlotTelemetryBridge.PublishEvent("win", winMessage, credits, freeSpinsRemaining, betAmount, payout);
+                if (outcomeDuration > 0f)
+                {
+                    PublishTelemetryState(true, true, "Locked for VO (winClip)");
+                }
             }
             else
             {
                 outcomeDuration = slotFeedback != null
                     ? slotFeedback.ShowLoseMessage("Try again")
                     : 0f;
+
+                SlotTelemetryBridge.PublishEvent("lose", "Try again", credits, freeSpinsRemaining, betAmount, 0);
+                if (outcomeDuration > 0f)
+                {
+                    PublishTelemetryState(true, true, "Locked for VO (loseClip)");
+                }
             }
 
             if (slotFeedback != null && outcomeDuration > 0f)
@@ -152,6 +172,18 @@ namespace SlotGame
 
             IsSpinning = false;
             betMenu?.SetInteractable(true);
+            PublishTelemetryState(false, false, "Ready");
+        }
+
+        private void PublishTelemetryState(bool isSpinning, bool betMenuLocked, string lockReason)
+        {
+            SlotTelemetryBridge.PublishState(
+                "SampleScene",
+                credits,
+                freeSpinsRemaining,
+                isSpinning,
+                betMenuLocked,
+                lockReason);
         }
 
         private void SyncCreditsUI()

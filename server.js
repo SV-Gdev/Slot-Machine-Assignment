@@ -3,7 +3,18 @@ const fs = require("fs");
 const path = require("path");
 
 const BUILD_DIR = path.resolve(__dirname, "Slot Machine Assignment", "Build");
+const SOUNDS_DIR = path.resolve(__dirname, "Slot Machine Assignment", "Assets", "Sounds");
 const DEFAULT_PORT = Number(process.env.PORT) || 8080;
+const CASE_STUDY_PREFIX = "/projects/slot-game";
+
+const ALLOWED_AUDIO_FILES = new Set([
+  "BG music.wav",
+  "frustrated.mp3",
+  "insufficient credits.mp3",
+  "lever pull.mp3",
+  "tap.mp3",
+  "winning.mp3",
+]);
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -19,7 +30,8 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
-  ".symbols.json": "application/json; charset=utf-8",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
 };
 
 const ENCODINGS = {
@@ -43,19 +55,8 @@ function getContentHeaders(filePath) {
   return headers;
 }
 
-function handleRequest(req, res) {
-  let urlPath;
-  try {
-    urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
-  } catch {
-    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Bad Request");
-    return;
-  }
-  const relativePath = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
-  const resolvedPath = path.resolve(BUILD_DIR, relativePath);
-
-  if (!resolvedPath.startsWith(BUILD_DIR + path.sep) && resolvedPath !== BUILD_DIR) {
+function serveFile(req, res, resolvedPath, rootDir) {
+  if (!resolvedPath.startsWith(rootDir + path.sep) && resolvedPath !== rootDir) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Forbidden");
     return;
@@ -88,6 +89,37 @@ function handleRequest(req, res) {
   });
 }
 
+function handleRequest(req, res) {
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
+  } catch {
+    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Bad Request");
+    return;
+  }
+
+  if (urlPath.startsWith(CASE_STUDY_PREFIX + "/")) {
+    urlPath = urlPath.slice(CASE_STUDY_PREFIX.length);
+  } else if (urlPath === CASE_STUDY_PREFIX) {
+    urlPath = "/";
+  }
+
+  if (urlPath.startsWith("/audio/")) {
+    const fileName = urlPath.slice("/audio/".length);
+    if (!ALLOWED_AUDIO_FILES.has(fileName)) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Audio Not Found");
+      return;
+    }
+    serveFile(req, res, path.resolve(SOUNDS_DIR, fileName), SOUNDS_DIR);
+    return;
+  }
+
+  const relativePath = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
+  serveFile(req, res, path.resolve(BUILD_DIR, relativePath), BUILD_DIR);
+}
+
 function startServer(port) {
   const server = http.createServer(handleRequest);
 
@@ -101,8 +133,9 @@ function startServer(port) {
   });
 
   server.listen(port, () => {
-    console.log(`Unity WebGL server running at http://localhost:${port}`);
-    console.log(`Serving: ${BUILD_DIR}`);
+    console.log(`Unity WebGL showcase running at http://localhost:${port}/`);
+    console.log(`Case-study route available at   http://localhost:${port}${CASE_STUDY_PREFIX}`);
+    console.log(`Serving Build: ${BUILD_DIR}`);
   });
 }
 

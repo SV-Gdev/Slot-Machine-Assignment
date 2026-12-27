@@ -3,177 +3,546 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SlotGame | Unity WebGL</title>
+    <title>SlotGame | Unity 2D/UI WebGL Showcase</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
   </head>
   <body>
-    <main class="page-shell">
-      <div id="unity-container" class="unity-desktop">
-        <header class="cabinet-topbar">
-          <div class="brand-group">
-            <div class="brand-icon" aria-hidden="true">7</div>
-            <h1 class="brand-title">SlotGame</h1>
-            <span class="brand-badge">Unity 2D/UI &middot; WebGL</span>
+    <div class="showcase-shell">
+      <!-- Top Header & Case-Study Tabs -->
+      <header class="shell-header hud-only">
+        <div class="brand-block">
+          <div class="brand-emblem" aria-hidden="true">7</div>
+          <div class="brand-copy">
+            <h1>SlotGame &mdash; Unity 2D/UI Showcase</h1>
+            <p>Weighted Reels &bull; Free-Spin Bonus &bull; Audio-Synchronized UI Gating</p>
           </div>
-
-          <div class="topbar-actions">
-            <button id="paytable-toggle" class="btn-pill" type="button" aria-expanded="false" aria-controls="paytable-drawer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-              Payouts
-            </button>
-
-            <button id="unity-fullscreen-button" class="btn-pill btn-primary" type="button" title="Toggle Fullscreen">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 3 21 3 21 9"></polyline>
-                <polyline points="9 21 3 21 3 15"></polyline>
-                <line x1="21" y1="3" x2="14" y2="10"></line>
-                <line x1="3" y1="21" x2="10" y2="14"></line>
-              </svg>
-              Fullscreen
-            </button>
-          </div>
-        </header>
-
-        <aside id="paytable-drawer" class="paytable-drawer" aria-label="3-of-a-Kind Paytable">
-          <div class="paytable-header">
-            <span>3-of-a-Kind Payouts</span>
-            <span style="opacity: 0.7; font-weight: 500;">Weight</span>
-          </div>
-          <div class="paytable-list">
-            <div class="paytable-row">
-              <span class="paytable-symbol">7 &middot; 7 &middot; 7</span>
-              <span class="paytable-reward">150x &nbsp;<span style="color: var(--text-muted); font-weight: 500;">(w: 1)</span></span>
-            </div>
-            <div class="paytable-row">
-              <span class="paytable-symbol">BAR &middot; BAR &middot; BAR</span>
-              <span class="paytable-reward">25x + 3 FS &nbsp;<span style="color: var(--text-muted); font-weight: 500;">(w: 2)</span></span>
-            </div>
-            <div class="paytable-row">
-              <span class="paytable-symbol">Bell &middot; Bell &middot; Bell</span>
-              <span class="paytable-reward">10x &nbsp;<span style="color: var(--text-muted); font-weight: 500;">(w: 3)</span></span>
-            </div>
-            <div class="paytable-row">
-              <span class="paytable-symbol">Cherry &middot; Cherry &middot; Cherry</span>
-              <span class="paytable-reward">5x &nbsp;<span style="color: var(--text-muted); font-weight: 500;">(w: 4)</span></span>
-            </div>
-          </div>
-        </aside>
-
-        <div class="stage-wrap">
-          <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-
-          <div id="unity-loading-bar">
-            <div class="loading-title">SLOTGAME</div>
-            <div class="loading-subtitle">Initializing WebGL Arcade Cabinet...</div>
-            <div id="unity-progress-bar-empty">
-              <div id="unity-progress-bar-full"></div>
-            </div>
-            <div id="loading-percent">0%</div>
-          </div>
-
-          <div id="unity-warning"></div>
         </div>
 
-        <footer class="cabinet-footer">
-          <div class="footer-hints">
-            <span><span class="status-dot"></span>Localhost WebGL Ready</span>
-            <span class="footer-secondary">Select bet &amp; pull lever &middot; Click inside game for audio</span>
+        <nav class="tab-nav" role="tablist" aria-label="Case Study Sections">
+          <button class="tab-btn active" type="button" role="tab" data-tab="playable" aria-selected="true">Playable Build</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="architecture" aria-selected="false">Architecture &amp; Prefabs</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="audio" aria-selected="false">Audio &amp; State Notes</button>
+        </nav>
+
+        <div class="header-actions">
+          <button id="open-hood-btn" class="btn-ui btn-gold" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            Under the Hood
+          </button>
+          <button id="toggle-hud-btn" class="btn-ui" type="button" title="Switch to Pure Cabinet Mode (?hud=0)">
+            Pure Cabinet
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Build Metadata Strip -->
+      <section class="metadata-strip hud-only" aria-label="Build Metadata">
+        <div class="meta-items">
+          <span class="meta-pill">Scene Flow: <span class="meta-code">MainMenuScene &rarr; SampleScene</span></span>
+          <span class="meta-pill">Compression: <span id="meta-compression" class="meta-code">Brotli (.br)</span></span>
+          <span class="meta-pill">Engine: <strong>Unity 2022.3 LTS WebGL</strong></span>
+          <span class="meta-pill">Route: <span id="meta-route" class="meta-code">/</span></span>
+        </div>
+        <div class="meta-items">
+          <a href="https://github.com/SV-Gdev/Slot-Machine-Assignment" target="_blank" rel="noopener noreferrer">
+            GitHub: SV-Gdev/Slot-Machine-Assignment &nearr;
+          </a>
+        </div>
+      </section>
+
+      <!-- Tab 1: Playable Build + Telemetry -->
+      <section id="tab-playable" class="tab-panel active" role="tabpanel">
+        <div class="playable-layout">
+          <!-- Arcade Cabinet WebGL Player -->
+          <div id="unity-container" class="unity-desktop">
+            <div class="cabinet-chrome">
+              <div class="chrome-left">
+                <span class="chrome-title">SLOTGAME ARCADE CABINET</span>
+                <button id="audio-status-badge" class="audio-badge" type="button" title="Browser WebAudio unlock status">
+                  <span class="dot"></span>
+                  <span id="audio-status-text">Audio: Click canvas to unlock</span>
+                </button>
+              </div>
+              <div class="chrome-right">
+                <button id="exit-pure-btn" class="btn-ui" type="button" style="display: none;">Showcase Mode</button>
+                <button id="unity-fullscreen-button" class="btn-ui btn-gold" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                  Fullscreen
+                </button>
+              </div>
+            </div>
+
+            <div class="stage-wrap">
+              <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+
+              <div id="unity-loading-bar">
+                <div class="loading-title">SLOTGAME</div>
+                <div class="loading-subtitle">Loading Brotli WebGL Build...</div>
+                <div id="unity-progress-bar-empty">
+                  <div id="unity-progress-bar-full"></div>
+                </div>
+                <div id="loading-percent">0%</div>
+              </div>
+
+              <div id="unity-warning"></div>
+            </div>
+
+            <div class="cabinet-footer-bar">
+              <span>Staggered Reels: 0.80s / 1.15s / 1.50s &bull; Zero JS RNG Coupling</span>
+              <span>QA View: Append <code>?hud=0</code> for Pure Cabinet Mode</span>
+            </div>
           </div>
-          <span class="footer-secondary">Slot Machine Assignment</span>
-        </footer>
+
+          <!-- Live Telemetry Sidebar (JS <-> Unity Bridge) -->
+          <aside class="telemetry-sidebar hud-only" aria-label="Live Telemetry">
+            <div class="side-card gold-border">
+              <div class="card-head">
+                <h2>Unity Telemetry</h2>
+                <span id="bridge-status-tag" class="bridge-tag">Bridge Ready</span>
+              </div>
+
+              <div class="telemetry-grid">
+                <div class="stat-box">
+                  <div class="stat-label">Active Scene</div>
+                  <div id="tel-scene" class="stat-val">MainMenuScene</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Credits / FS</div>
+                  <div id="tel-credits" class="stat-val gold">1000G &bull; 0 FS</div>
+                </div>
+              </div>
+
+              <div id="tel-lock-banner" class="lock-banner">
+                <span id="tel-lock-label">BetMenu: Ready</span>
+                <span id="tel-lock-state">UNLOCKED</span>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <div class="card-head">
+                <h2>Spin &amp; Payout Feed</h2>
+                <button id="simulate-telemetry-btn" class="btn-ui" type="button" style="padding: 4px 8px; font-size: 11px;">
+                  Test Feed
+                </button>
+              </div>
+              <div id="telemetry-feed" class="feed-list">
+                <div class="feed-empty">
+                  Listening for <code>SlotTelemetry.jslib</code> snapshots from C# (<code>SlotMachine</code> &amp; <code>MainMenuManager</code>).
+                  Rebuild WebGL in Unity after script changes to stream live events from the compiled binary.
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Tab 2: Architecture & Prefabs -->
+      <section id="tab-architecture" class="tab-panel hud-only" role="tabpanel">
+        <div class="case-grid">
+          <div class="case-card full-span">
+            <h2>Scene, Prefab &amp; Telemetry Architecture</h2>
+            <p>
+              SlotGame separates reusable menu chrome (<code>MainMenuUI</code>) from scene-bound gameplay objects (<code>SlotMachine</code>)
+              so prefab overrides never break serialized scene references, while keeping gameplay RNG and audio gating strictly inside C#.
+            </p>
+            <div class="diagram-wrap">
+              <svg viewBox="0 0 920 260" width="100%" height="auto" role="img" aria-label="SlotGame Architecture Flow Diagram">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffe28a"></path>
+                  </marker>
+                </defs>
+                <!-- MainMenuScene -->
+                <rect x="16" y="24" width="210" height="205" rx="10" fill="#171433" stroke="#ffe28a" stroke-opacity="0.45"></rect>
+                <text x="32" y="48" fill="#ffe28a" font-size="13" font-weight="700">MainMenuScene (Index 0)</text>
+                <rect x="32" y="64" width="178" height="72" rx="7" fill="#231e4d" stroke="#ffffff" stroke-opacity="0.16"></rect>
+                <text x="44" y="86" fill="#f4f1ea" font-size="12" font-weight="700">MainMenuUI Prefab</text>
+                <text x="44" y="104" fill="#a49fc4" font-size="11">Title, Play, Exit</text>
+                <text x="44" y="120" fill="#a49fc4" font-size="11">MainMenuManager.cs</text>
+                <rect x="32" y="150" width="178" height="62" rx="7" fill="#100d22" stroke="#ffffff" stroke-opacity="0.12"></rect>
+                <text x="44" y="172" fill="#f4f1ea" font-size="12" font-weight="600">Scene-Only Objects</text>
+                <text x="44" y="190" fill="#a49fc4" font-size="11">Background, MusicController</text>
+
+                <!-- Arrow to SampleScene -->
+                <line x1="226" y1="100" x2="282" y2="100" stroke="#ffe28a" stroke-width="2" marker-end="url(#arrow)"></line>
+                <text x="234" y="90" fill="#ffe28a" font-size="10">LoadScene</text>
+
+                <!-- SampleScene -->
+                <rect x="286" y="24" width="370" height="205" rx="10" fill="#171433" stroke="#ffe28a" stroke-opacity="0.45"></rect>
+                <text x="302" y="48" fill="#ffe28a" font-size="13" font-weight="700">SampleScene (Index 1)</text>
+                <rect x="302" y="64" width="160" height="68" rx="7" fill="#231e4d" stroke="#ffffff" stroke-opacity="0.16"></rect>
+                <text x="314" y="86" fill="#f4f1ea" font-size="12" font-weight="700">BetMenu.cs</text>
+                <text x="314" y="104" fill="#a49fc4" font-size="11">10G / 50G / 100G / Exit</text>
+                <text x="314" y="120" fill="#fbbf24" font-size="11">Locked during spin &amp; VO</text>
+
+                <rect x="480" y="64" width="160" height="68" rx="7" fill="#231e4d" stroke="#ffe28a" stroke-opacity="0.4"></rect>
+                <text x="492" y="86" fill="#ffe28a" font-size="12" font-weight="700">SlotMachine.cs</text>
+                <text x="492" y="104" fill="#a49fc4" font-size="11">Weighted RNG + Coroutine</text>
+                <text x="492" y="120" fill="#a49fc4" font-size="11">0.80s / 1.15s / 1.50s</text>
+
+                <rect x="302" y="148" width="338" height="64" rx="7" fill="#100d22" stroke="#ffffff" stroke-opacity="0.12"></rect>
+                <text x="314" y="170" fill="#f4f1ea" font-size="12" font-weight="700">SlotFeedback.cs + MessagePanel</text>
+                <text x="314" y="188" fill="#a49fc4" font-size="11">TMP (#FFE28A) &bull; feedbackAudioSource (PlayOneShot) &bull; WaitForOutcomeAudio</text>
+
+                <line x1="462" y1="98" x2="478" y2="98" stroke="#ffe28a" stroke-width="2" marker-end="url(#arrow)"></line>
+                <line x1="560" y1="132" x2="560" y2="146" stroke="#ffe28a" stroke-width="2" marker-end="url(#arrow)"></line>
+
+                <!-- Arrow to JS Bridge -->
+                <line x1="656" y1="126" x2="704" y2="126" stroke="#ffe28a" stroke-width="2" marker-end="url(#arrow)"></line>
+                <text x="660" y="116" fill="#ffe28a" font-size="10">.jslib</text>
+
+                <!-- Browser Telemetry -->
+                <rect x="708" y="48" width="196" height="156" rx="10" fill="#100d22" stroke="#60a5fa" stroke-opacity="0.5"></rect>
+                <text x="722" y="74" fill="#60a5fa" font-size="13" font-weight="700">Browser Showcase</text>
+                <text x="722" y="96" fill="#f4f1ea" font-size="11.5">SlotTelemetryBridge.cs</text>
+                <text x="722" y="114" fill="#a49fc4" font-size="11">DllImport("__Internal")</text>
+                <text x="722" y="140" fill="#4ade80" font-size="11">Read-Only Snapshots:</text>
+                <text x="722" y="158" fill="#a49fc4" font-size="11">&bull; Spin &amp; Payout Feed</text>
+                <text x="722" y="176" fill="#a49fc4" font-size="11">&bull; Audio-Lock Indicator</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <h3>Modular Prefab Boundary</h3>
+            <p>
+              <code>MainMenuUI</code> packages <code>Title</code>, <code>Play</code>, <code>Exit</code>, and <code>MainMenuManager</code> as a clean prefab,
+              while <code>Background</code> and audio controllers remain outside the prefab to prevent accidental scene overrides.
+              <code>SlotMachine</code> stays scene-bound in <code>SampleScene</code> to hold direct references to <code>reelLeft</code>, <code>reelMiddle</code>,
+              <code>reelRight</code>, <code>LeverAnimator</code>, <code>BetMenu</code>, and <code>SlotFeedback</code>.
+            </p>
+          </div>
+
+          <div class="case-card">
+            <h3>AudioListener &amp; EventSystem Isolation</h3>
+            <p>
+              <code>MessageText</code> inside <code>MessagePanel</code> uses TextMeshPro styled with warm gold <code>#FFE28A</code> fill and dark indigo outline
+              for high contrast over the tray. Outcome clips route exclusively through <code>SlotFeedback.feedbackAudioSource</code> via
+              <code>PlayOneShot(clip, outcomeVolume)</code>, completely isolated from <code>MusicController</code> and single-scene <code>AudioListener</code> / <code>EventSystem</code> instances.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Audio & State Notes -->
+      <section id="tab-audio" class="tab-panel hud-only" role="tabpanel">
+        <div class="case-grid">
+          <div class="case-card">
+            <h2>Audio-Synchronized State Machine</h2>
+            <ul>
+              <li><strong>Startup Seeding:</strong> <code>SeedInitialReels()</code> guarantees non-matching initial reels before the first pull.</li>
+              <li><strong>Staggered Travel:</strong> Reels stop sequentially at <code>0.80s</code>, <code>1.15s</code>, and <code>1.50s</code> after <code>leverAnimator.Pull()</code>.</li>
+              <li><strong>VO Gate (<code>WaitForOutcomeAudio</code>):</strong> Keeps <code>BetMenu</code> locked until <code>winClip</code>, <code>loseClip</code>, or <code>insufficientCreditsClip</code> completes, bounded by <code>clipLength</code> so WebGL audio decode edge cases cannot soft-lock input.</li>
+              <li><strong>WebGL <code>Application.Quit()</code> Note:</strong> In <code>MainMenuManager.OnExitClicked()</code>, <code>Application.Quit()</code> is intentionally a browser no-op on WebGL (while stopping Play Mode in Unity Editor via <code>#if UNITY_EDITOR</code>).</li>
+            </ul>
+          </div>
+
+          <div class="case-card">
+            <h2>Project Sound Cues (Preview)</h2>
+            <p>Direct previews of the audio clips in <code>Assets/Sounds/</code>:</p>
+            <div class="audio-clip-row">
+              <span><strong>Win Cue</strong> (<code>winning.mp3</code>)</span>
+              <audio controls preload="none" src="/audio/winning.mp3"></audio>
+            </div>
+            <div class="audio-clip-row">
+              <span><strong>Frustrated Miss</strong> (<code>frustrated.mp3</code>)</span>
+              <audio controls preload="none" src="/audio/frustrated.mp3"></audio>
+            </div>
+            <div class="audio-clip-row">
+              <span><strong>Low Credits</strong> (<code>insufficient credits.mp3</code>)</span>
+              <audio controls preload="none" src="/audio/insufficient credits.mp3"></audio>
+            </div>
+            <div class="audio-clip-row">
+              <span><strong>Lever Pull &amp; Tap</strong> (<code>lever pull.mp3</code>)</span>
+              <audio controls preload="none" src="/audio/lever pull.mp3"></audio>
+            </div>
+            <div class="audio-clip-row">
+              <span><strong>Button Click</strong> (<code>tap.mp3</code>)</span>
+              <audio controls preload="none" src="/audio/tap.mp3"></audio>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Collapsible "Under the Hood" Drawer -->
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+    <aside id="hood-drawer" class="hood-drawer" aria-label="Under the Hood Inspector">
+      <div class="drawer-top">
+        <h2>Under the Hood</h2>
+        <button id="close-hood-btn" class="btn-ui" type="button">Close</button>
       </div>
-    </main>
+
+      <div class="rule-box">
+        <h3>Weighted Reel Table (Total Weight: 10)</h3>
+        <table class="weight-table">
+          <thead>
+            <tr><th>Idx</th><th>Symbol</th><th>Weight</th><th>Payout</th><th>Bonus</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td><code>7</code></td><td>1 (10%)</td><td><strong>150x</strong></td><td>&mdash;</td></tr>
+            <tr><td>1</td><td><code>Cherry</code></td><td>4 (40%)</td><td><strong>5x</strong></td><td>&mdash;</td></tr>
+            <tr><td>2</td><td><code>Bell</code></td><td>3 (30%)</td><td><strong>10x</strong></td><td>&mdash;</td></tr>
+            <tr><td>3</td><td><code>BAR</code></td><td>2 (20%)</td><td><strong>25x</strong></td><td><strong>+3 FS</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rule-box">
+        <h3>3FS Free-Spin Bonus Trigger</h3>
+        Landing <code>BAR</code> &times;3 adds <code>3</code> spins to <code>freeSpinsRemaining</code>, formats the banner compactly
+        (e.g. <code>BAR 3x +250G +3FS</code>), and updates credits text to <code>{credits}G  (FreeSpin-   {freeSpins})</code>.
+      </div>
+
+      <div class="rule-box">
+        <h3>BetMenu Audio-Lock Rule</h3>
+        <code>SlotMachine.SpinSequence</code> disables <code>BetMenu</code> before spinning and awaits <code>SlotFeedback.WaitForOutcomeAudio(outcomeDuration)</code>
+        so players cannot queue overlapping spins or cut off <code>winClip</code>, <code>loseClip</code>, or <code>insufficientCreditsClip</code>.
+      </div>
+    </aside>
 
     <script>
-      var container = document.querySelector("#unity-container");
-      var canvas = document.querySelector("#unity-canvas");
-      var loadingBar = document.querySelector("#unity-loading-bar");
-      var progressBarFull = document.querySelector("#unity-progress-bar-full");
-      var loadingPercent = document.querySelector("#loading-percent");
-      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
-      var warningBanner = document.querySelector("#unity-warning");
-      var paytableToggle = document.querySelector("#paytable-toggle");
-      var paytableDrawer = document.querySelector("#paytable-drawer");
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var hudOff = params.get("hud") === "0";
+        if (hudOff) {
+          document.body.classList.add("hud-off");
+        }
 
-      if (paytableToggle && paytableDrawer) {
-        paytableToggle.addEventListener("click", function(e) {
-          e.stopPropagation();
-          var isOpen = paytableDrawer.classList.toggle("open");
-          paytableToggle.setAttribute("aria-expanded", String(isOpen));
+        var routeEl = document.querySelector("#meta-route");
+        if (routeEl) {
+          routeEl.textContent = window.location.pathname || "/";
+        }
+
+        var exitPureBtn = document.querySelector("#exit-pure-btn");
+        if (hudOff && exitPureBtn) {
+          exitPureBtn.style.display = "inline-flex";
+          exitPureBtn.addEventListener("click", function () {
+            params.delete("hud");
+            var q = params.toString();
+            window.location.search = q ? "?" + q : "";
+          });
+        }
+
+        var toggleHudBtn = document.querySelector("#toggle-hud-btn");
+        if (toggleHudBtn) {
+          toggleHudBtn.addEventListener("click", function () {
+            params.set("hud", "0");
+            window.location.search = "?" + params.toString();
+          });
+        }
+
+        // Multi-Tab Switching (keeps Unity WebGL canvas alive in DOM)
+        var tabButtons = document.querySelectorAll(".tab-btn");
+        var tabPanels = document.querySelectorAll(".tab-panel");
+        tabButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var target = btn.getAttribute("data-tab");
+            tabButtons.forEach(function (b) {
+              var active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+            tabPanels.forEach(function (p) {
+              p.classList.toggle("active", p.id === "tab-" + target);
+            });
+          });
         });
-        document.addEventListener("click", function(e) {
-          if (!paytableDrawer.contains(e.target) && e.target !== paytableToggle) {
-            paytableDrawer.classList.remove("open");
-            paytableToggle.setAttribute("aria-expanded", "false");
+
+        // Under the Hood Side Drawer
+        var hoodDrawer = document.querySelector("#hood-drawer");
+        var backdrop = document.querySelector("#drawer-backdrop");
+        var openHoodBtn = document.querySelector("#open-hood-btn");
+        var closeHoodBtn = document.querySelector("#close-hood-btn");
+
+        function setDrawer(open) {
+          if (!hoodDrawer || !backdrop) return;
+          hoodDrawer.classList.toggle("open", open);
+          backdrop.classList.toggle("open", open);
+        }
+        if (openHoodBtn) openHoodBtn.addEventListener("click", function () { setDrawer(true); });
+        if (closeHoodBtn) closeHoodBtn.addEventListener("click", function () { setDrawer(false); });
+        if (backdrop) backdrop.addEventListener("click", function () { setDrawer(false); });
+
+        // Browser Audio-Unlock Status Badge
+        var audioBadge = document.querySelector("#audio-status-badge");
+        var audioText = document.querySelector("#audio-status-text");
+        var audioUnlocked = false;
+
+        function markAudioUnlocked() {
+          if (audioUnlocked) return;
+          audioUnlocked = true;
+          if (audioBadge) audioBadge.classList.add("unlocked");
+          if (audioText) audioText.textContent = "Audio: Unlocked";
+        }
+
+        window.addEventListener("pointerdown", markAudioUnlocked, { once: true });
+        window.addEventListener("keydown", markAudioUnlocked, { once: true });
+        if (audioBadge) {
+          audioBadge.addEventListener("click", markAudioUnlocked);
+        }
+
+        // JS <-> Unity Telemetry Receiver (called by SlotTelemetry.jslib)
+        var bridgeTag = document.querySelector("#bridge-status-tag");
+        var telScene = document.querySelector("#tel-scene");
+        var telCredits = document.querySelector("#tel-credits");
+        var telLockBanner = document.querySelector("#tel-lock-banner");
+        var telLockLabel = document.querySelector("#tel-lock-label");
+        var telLockState = document.querySelector("#tel-lock-state");
+        var feedEl = document.querySelector("#telemetry-feed");
+        var hasLiveEvent = false;
+
+        function markBridgeLive() {
+          if (hasLiveEvent) return;
+          hasLiveEvent = true;
+          if (bridgeTag) {
+            bridgeTag.textContent = "Live Unity Stream";
+            bridgeTag.classList.add("live");
           }
-        });
-      }
-
-      function unityShowBanner(msg, type) {
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+          if (feedEl && feedEl.querySelector(".feed-empty")) {
+            feedEl.innerHTML = "";
+          }
         }
-        var div = document.createElement("div");
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == "error") div.style = "background: #dc2626; color: #fff; padding: 10px 14px;";
-        else {
-          if (type == "warning") div.style = "background: #eab308; color: #111; padding: 10px 14px;";
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
+
+        window.SlotGameTelemetry = {
+          setState: function (state) {
+            if (!state) return;
+            markBridgeLive();
+            if (telScene && state.scene) telScene.textContent = state.scene;
+            if (telCredits && typeof state.credits === "number") {
+              telCredits.textContent = state.credits + "G \u2022 " + (state.freeSpins || 0) + " FS";
+            }
+            if (telLockBanner && telLockLabel && telLockState) {
+              var locked = Boolean(state.betMenuLocked);
+              telLockBanner.classList.toggle("locked", locked);
+              telLockLabel.textContent = "BetMenu: " + (state.lockReason || (locked ? "Locked" : "Ready"));
+              telLockState.textContent = locked ? "LOCKED" : "READY";
+            }
+          },
+          pushEvent: function (evt) {
+            if (!evt || !feedEl) return;
+            markBridgeLive();
+            var item = document.createElement("div");
+            item.className = "feed-item " + (evt.kind || "spin");
+            var msg = document.createElement("span");
+            msg.className = "feed-msg";
+            msg.textContent = evt.message || "Event";
+            var ts = document.createElement("span");
+            ts.className = "feed-time";
+            ts.textContent = new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            item.appendChild(msg);
+            item.appendChild(ts);
+            feedEl.prepend(item);
+            while (feedEl.children.length > 25) {
+              feedEl.removeChild(feedEl.lastChild);
+            }
+          }
+        };
+
+        var simBtn = document.querySelector("#simulate-telemetry-btn");
+        if (simBtn) {
+          var demoEvents = [
+            { kind: "scene", message: "MainMenuScene -> SampleScene", state: { scene: "SampleScene", credits: 1000, freeSpins: 0, betMenuLocked: false, lockReason: "Ready" } },
+            { kind: "spin", message: "Bet 100G", state: { scene: "SampleScene", credits: 900, freeSpins: 0, betMenuLocked: true, lockReason: "Spinning Reels" } },
+            { kind: "win", message: "BAR 3x +2500G +3FS", state: { scene: "SampleScene", credits: 3400, freeSpins: 3, betMenuLocked: true, lockReason: "Locked for VO (winClip)" } },
+            { kind: "lose", message: "Try again", state: { scene: "SampleScene", credits: 3400, freeSpins: 2, betMenuLocked: false, lockReason: "Ready" } }
+          ];
+          var demoIdx = 0;
+          simBtn.addEventListener("click", function () {
+            var sample = demoEvents[demoIdx % demoEvents.length];
+            demoIdx++;
+            window.SlotGameTelemetry.setState(sample.state);
+            window.SlotGameTelemetry.pushEvent(sample);
+          });
         }
-        updateBannerVisibility();
-      }
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/Build.loader.js";
-      var config = {
-        dataUrl: buildUrl + "/Build.data.br",
-        frameworkUrl: buildUrl + "/Build.framework.js.br",
-        codeUrl: buildUrl + "/Build.wasm.br",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "DefaultCompany",
-        productName: "Slot Machine Assignment",
-        productVersion: "1.0",
-        showBanner: unityShowBanner,
-      };
+        // Unity WebGL Loader Setup
+        var container = document.querySelector("#unity-container");
+        var canvas = document.querySelector("#unity-canvas");
+        var loadingBar = document.querySelector("#unity-loading-bar");
+        var progressBarFull = document.querySelector("#unity-progress-bar-full");
+        var loadingPercent = document.querySelector("#loading-percent");
+        var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+        var warningBanner = document.querySelector("#unity-warning");
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        var meta = document.createElement("meta");
-        meta.name = "viewport";
-        meta.content = "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
-        document.getElementsByTagName("head")[0].appendChild(meta);
-        container.className = "unity-mobile";
-        canvas.className = "unity-mobile";
-      }
+        function unityShowBanner(msg, type) {
+          function updateBannerVisibility() {
+            warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+          }
+          var div = document.createElement("div");
+          div.innerHTML = msg;
+          warningBanner.appendChild(div);
+          if (type == "error") div.style = "background: #dc2626; color: #fff; padding: 10px 14px;";
+          else {
+            if (type == "warning") div.style = "background: #eab308; color: #111; padding: 10px 14px;";
+            setTimeout(function () {
+              warningBanner.removeChild(div);
+              updateBannerVisibility();
+            }, 5000);
+          }
+          updateBannerVisibility();
+        }
 
-      loadingBar.style.display = "flex";
+        var buildUrl = "Build";
+        var loaderUrl = buildUrl + "/Build.loader.js";
+        var config = {
+          dataUrl: buildUrl + "/Build.data.br",
+          frameworkUrl: buildUrl + "/Build.framework.js.br",
+          codeUrl: buildUrl + "/Build.wasm.br",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "DefaultCompany",
+          productName: "Slot Machine Assignment",
+          productVersion: "1.0",
+          showBanner: unityShowBanner,
+        };
 
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          var pct = Math.round(100 * progress);
-          progressBarFull.style.width = pct + "%";
-          if (loadingPercent) loadingPercent.textContent = pct + "%";
-        }).then((unityInstance) => {
-          loadingBar.style.display = "none";
-          fullscreenButton.onclick = () => {
-            unityInstance.SetFullscreen(1);
-          };
-        }).catch((message) => {
-          unityShowBanner(String(message), "error");
-        });
-      };
+        var metaCompression = document.querySelector("#meta-compression");
+        if (metaCompression) {
+          if (config.codeUrl.endsWith(".br")) metaCompression.textContent = "Brotli (.br)";
+          else if (config.codeUrl.endsWith(".gz")) metaCompression.textContent = "Gzip (.gz)";
+          else metaCompression.textContent = "Uncompressed";
+        }
 
-      document.body.appendChild(script);
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+          var meta = document.createElement("meta");
+          meta.name = "viewport";
+          meta.content = "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
+          document.getElementsByTagName("head")[0].appendChild(meta);
+          container.className = "unity-mobile";
+          canvas.className = "unity-mobile";
+        }
+
+        loadingBar.style.display = "flex";
+
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = function () {
+          createUnityInstance(canvas, config, function (progress) {
+            var pct = Math.round(100 * progress);
+            progressBarFull.style.width = pct + "%";
+            if (loadingPercent) loadingPercent.textContent = pct + "%";
+          }).then(function (unityInstance) {
+            loadingBar.style.display = "none";
+            if (fullscreenButton) {
+              fullscreenButton.onclick = function () {
+                unityInstance.SetFullscreen(1);
+              };
+            }
+          }).catch(function (message) {
+            unityShowBanner(String(message), "error");
+          });
+        };
+
+        document.body.appendChild(script);
+      })();
     </script>
   </body>
 </html>
