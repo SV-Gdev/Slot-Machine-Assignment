@@ -1,10 +1,56 @@
-# Slot-Machine-Assignment
+# SlotGame (Unity 2D/UI Slot Machine)
 
-Unity Slot Machine project with a built WebGL release in `Slot Machine Assignment/Build`.
+A modular 2D/UI slot machine game built in **Unity 2022.3 LTS** featuring a multi-scene flow (`MainMenuScene` -> `SampleScene`), weighted reel outcomes, free-spin rewards, audio-synchronized UI locking, and WebGL build support.
 
-## Running the WebGL Game on Localhost
+## Overview
 
-The WebGL build uses Brotli compression (`.br` files), so opening `index.html` directly from the filesystem (`file://`) or with a basic static server that does not set `Content-Encoding: br` will fail to load.
+SlotGame pairs an arcade-lounge presentation with a decoupled gameplay and feedback architecture:
+
+- **Scene Flow:** Starts in `MainMenuScene` (Build Index `0`) with `PLAY` and `EXIT` navigation wired through `MainMenuManager`, then transitions into `SampleScene` (Build Index `1`) for active spins.
+- **Modular Prefab Strategy:** Separates reusable UI elements (`MainMenuUI` containing `Title`, `Play`, `Exit`, and `MainMenuManager`, while keeping `Background` and audio controllers outside accidental prefab overrides) from scene-bound gameplay entities like `SlotMachine`.
+- **Visual & UI Polish:** Uses TextMeshPro (`MessageText` inside `MessagePanel`) styled with a warm gold `#FFE28A` fill and dark indigo outline for readability over the cabinet tray, paired with credit and free-spin synchronization via `SlotFeedback`.
+- **Input & Audio Gating:** `SlotMachine` locks `BetMenu` during spins, win/lose voice lines, and low-credit alerts so players cannot queue overlapping spins or interrupt outcome feedback.
+
+## Core Gameplay & Rules
+
+`SlotMachine` seeds non-matching initial reels on startup (preventing an accidental 3-of-a-kind before the first pull), deducts bets or consumes free spins, triggers `LeverAnimator`, spins `reelLeft`, `reelMiddle`, and `reelRight` with staggered durations (`0.80s`, `1.15s`, `1.50s`), and evaluates 3-of-a-kind payouts:
+
+| Index | Symbol | Weight | Payout Multiplier | Free Spins |
+| :---: | :--- | :---: | :---: | :---: |
+| `0` | `7` | `1` | `150x` | `0` |
+| `1` | `Cherry` | `4` | `5x` | `0` |
+| `2` | `Bell` | `3` | `10x` | `0` |
+| `3` | `BAR` | `2` | `25x` | `3` |
+
+## Bonus & Feedback Features
+
+- **Free Spins & Compact Win Banners:** Hitting three `BAR` symbols awards `3` free spins (`freeSpinsRemaining`) and formats bonus payouts compactly (for example, `BAR 3x +250G +3FS`). During free spins, `SetCredits` displays `{credits}G  (FreeSpin-   {freeSpins})`.
+- **Audio-Synchronized Panel Lock:** `SlotFeedback.ShowWinMessage` and `ShowLoseMessage` return the played `AudioClip` length (`PlayOutcomeClip`), and `SlotMachine.SpinSequence` awaits `WaitForOutcomeAudio` before re-enabling `BetMenu`—keeping the right-side panel locked until winning or frustrated voice lines finish.
+- **Insufficient Credits Sequence:** When `freeSpinsRemaining <= 0` and `credits < betAmount`, `StartSpin` runs `InsufficientCreditsSequence`, displaying `"Not enough credits"`, playing `insufficientCreditsClip`, and gating `BetMenu` for the duration of the clip.
+- **Dedicated Outcome Audio Source:** Uses `feedbackAudioSource` with `PlayOneShot` at `outcomeVolume` so outcome cues stay independent of looping background music.
+
+## Project Structure (Key Scripts & Scenes)
+
+- `Slot Machine Assignment/Assets/Scenes/MainMenuScene.unity` — Title screen, `PLAY`/`EXIT` flow, and background music setup.
+- `Slot Machine Assignment/Assets/Scenes/SampleScene.unity` — Main slot machine cabinet, reels, lever, `BetMenu`, `MessagePanel`, and `SlotFeedback`.
+- `Slot Machine Assignment/Assets/Scripts/SlotMachine.cs` — Weighted RNG, spin coroutine, payout/free-spin rules, and audio-synced `BetMenu` lock.
+- `Slot Machine Assignment/Assets/Scripts/SlotFeedback.cs` — Credits/free-spin formatting, `MessagePanel` updates, win/lose/low-credit clips, and `WaitForOutcomeAudio`.
+- `Slot Machine Assignment/Assets/Prefabs/UI/` — Modular UI prefabs (`MainMenuUI` components and shared UI elements).
+- `Slot Machine Assignment/Build/` — Pre-built Unity WebGL output (Brotli-compressed `.br` assets + custom arcade-lounge web wrapper).
+
+## Sound Design & Ideas to Make It More Interesting
+
+Sound is one of the biggest levers for making a slot game feel tactile rather than mechanical:
+
+- **Voice & Personality Cues:** Keep the frustrated/losing voice lines short and punchy with slight pitch/clip variation so repeated misses stay funny instead of fatiguing, and pair big `7` jackpots with a layered chime + crowd/fanfare swell.
+- **Reel Anticipation & Staggered Stops:** Add subtle tick/ratchet sounds during reel travel and a distinct "thud" on each reel stop (`reelLeft`, `reelMiddle`, `reelRight`). When the first two reels match (`7-7` or `BAR-BAR`), a rising tension hum before the third reel lands makes near-misses electric.
+- **Bet & Lever Foley:** Give `Bet10G` / `Bet50G` / `Bet100G` ascending coin-clink pitches, and sync a mechanical clack to `LeverAnimator.Pull()`.
+- **Free-Spin Mode Shift:** Slightly duck or filter `BackgroundMusic` during free-spin streaks and play a celebratory sting when `freeSpinsRemaining` activates.
+- **Ducking & Anti-Overlap:** Route `feedbackAudioSource` and `BackgroundMusic` cleanly so voice lines never get buried, and keep `WaitForOutcomeAudio` bounded by `clipLength` so a failed WebGL decode can never soft-lock `BetMenu`.
+
+## Running the WebGL Build on Localhost
+
+The WebGL build in `Slot Machine Assignment/Build` uses Brotli compression (`.br` files), so opening `index.html` directly from the filesystem (`file://`) or with a basic static server that does not set `Content-Encoding: br` will fail to load.
 
 Use the included Node.js server (`server.js`), which serves `Slot Machine Assignment/Build` with the required `Content-Encoding: br` and `application/wasm` headers:
 
