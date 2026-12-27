@@ -1,3 +1,7 @@
+# Vercel static staging output
+dist/
+.vercel/
+
 # Unity generated directories
 [Ll]ibrary/
 [Tt]emp/

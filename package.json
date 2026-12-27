@@ -4,6 +4,7 @@
   "description": "Localhost HTTP server for the Unity WebGL build of Slot Machine Assignment",
   "main": "server.js",
   "scripts": {
+    "build": "node scripts/build-vercel.js",
     "start": "node server.js"
   }
 }
