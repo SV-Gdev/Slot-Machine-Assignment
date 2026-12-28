@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace SlotGame
 {
+    // Makes the lever look and sound like it is being pulled
     public class LeverAnimator : MonoBehaviour
     {
         [Header("Lever Visuals")]
@@ -14,10 +15,11 @@ namespace SlotGame
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip leverPullClip;
         [SerializeField, Range(0f, 1f)] private float pullVolume = 1f;
-        [SerializeField, Min(0f)] private float clipStartOffset = 0f; // Skip silence at start of file (e.g. 0.08)
+        [SerializeField, Min(0f)] private float clipStartOffset = 0f;
 
         private Coroutine pullRoutine;
 
+        // Loads the pull sound early so the first pull has no delay and rests the lever up
         private void Awake()
         {
             if (audioSource == null)
@@ -29,12 +31,13 @@ namespace SlotGame
             {
                 audioSource.clip = leverPullClip;
                 audioSource.playOnAwake = false;
-                leverPullClip.LoadAudioData(); // Preload so first pull has no decode hitch
+                leverPullClip.LoadAudioData();
             }
 
             SetLeverState(isDown: false);
         }
 
+        // Drops the lever and plays the sound at the same moment then schedules the return
         public void Pull()
         {
             if (pullRoutine != null)
@@ -42,13 +45,13 @@ namespace SlotGame
                 StopCoroutine(pullRoutine);
             }
 
-            // Flip visual and fire audio in the exact same frame
             SetLeverState(isDown: true);
             PlayPullSoundImmediate();
 
             pullRoutine = StartCoroutine(ResetLeverRoutine());
         }
 
+        // Waits a short moment and lifts the lever back up
         private IEnumerator ResetLeverRoutine()
         {
             yield return new WaitForSeconds(downDuration);
@@ -56,12 +59,14 @@ namespace SlotGame
             pullRoutine = null;
         }
 
+        // Swaps between the raised picture and the lowered picture
         private void SetLeverState(bool isDown)
         {
             if (leverUp != null) leverUp.SetActive(!isDown);
             if (leverDown != null) leverDown.SetActive(isDown);
         }
 
+        // Restarts the sound from the chosen point so any silence at the beginning is skipped
         private void PlayPullSoundImmediate()
         {
             if (audioSource == null || leverPullClip == null) return;

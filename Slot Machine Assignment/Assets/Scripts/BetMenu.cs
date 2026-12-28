@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace SlotGame
 {
+    // Manages the bet buttons along with the exit and help buttons
     public class BetMenu : MonoBehaviour
     {
         [SerializeField] private SlotMachine slotMachine;
@@ -21,6 +22,7 @@ namespace SlotGame
         [SerializeField] private GameObject exitPanel;
         [SerializeField] private GameObject paytablePanel;
 
+        // Gives every button its job
         private void Awake()
         {
             if (audioSource == null)
@@ -35,6 +37,7 @@ namespace SlotGame
             BindButton(paytableButton, OpenPaytablePanel);
         }
 
+        // Clears old actions from a button and makes it click and then do its task
         private void BindButton(Button button, UnityEngine.Events.UnityAction action)
         {
             if (button == null) return;
@@ -47,6 +50,7 @@ namespace SlotGame
             });
         }
 
+        // Plays the small click noise
         private void PlayClickSound()
         {
             if (audioSource == null || buttonClickClip == null) return;
@@ -54,12 +58,14 @@ namespace SlotGame
             audioSource.PlayOneShot(buttonClickClip, clickVolume);
         }
 
+        // Sends the chosen amount to the slot machine unless it is already busy
         private void SelectBet(int amount)
         {
             if (slotMachine == null || slotMachine.IsSpinning) return;
             slotMachine.StartSpin(amount);
         }
 
+        // Shows the leave game box
         private void OpenExitPanel()
         {
             if (exitPanel != null)
@@ -68,6 +74,7 @@ namespace SlotGame
             }
         }
 
+        // Shows the payout help window
         private void OpenPaytablePanel()
         {
             if (paytablePanel != null)
@@ -76,6 +83,7 @@ namespace SlotGame
             }
         }
 
+        // Locks or unlocks all the buttons together
         public void SetInteractable(bool interactable)
         {
             if (bet10Button != null) bet10Button.interactable = interactable;

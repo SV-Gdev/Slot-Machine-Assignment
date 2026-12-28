@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace SlotGame
 {
+    // Runs the help window that shows what each combination pays
     public class Paytable : MonoBehaviour
     {
         [SerializeField] private GameObject panel;
@@ -14,6 +15,7 @@ namespace SlotGame
 
         private int currentPage;
 
+        // Connects the buttons and keeps the window hidden at the start
         private void Awake()
         {
             if (openButton != null)
@@ -44,6 +46,7 @@ namespace SlotGame
             ShowPage(0);
         }
 
+        // Shows the window and always begins at the first page
         public void Open()
         {
             if (panel == null)
@@ -55,6 +58,7 @@ namespace SlotGame
             ShowPage(0);
         }
 
+        // Hides the window
         public void Close()
         {
             if (panel != null)
@@ -63,6 +67,7 @@ namespace SlotGame
             }
         }
 
+        // Shows only the requested page and greys out the arrows when there is nowhere left to go
         private void ShowPage(int index)
         {
             if (pages == null || pages.Length == 0)

@@ -4,12 +4,11 @@ using UnityEngine;
 
 namespace SlotGame
 {
-    /// <summary>
-    /// Read-only WebGL telemetry bridge that forwards UI/state snapshots to the hosting browser page.
-    /// Zero gameplay coupling: all RNG, credits, and audio gating remain strictly in C#.
-    /// </summary>
+    // This class sends a copy of what is happening in the game to the web page that hosts it
+    // It only reports things and never changes anything so the real game logic stays safe inside Unity
     public static class SlotTelemetryBridge
     {
+        // A small snapshot of how the game looks right now
         [Serializable]
         private struct TelemetryState
         {
@@ -21,6 +20,7 @@ namespace SlotGame
             public string lockReason;
         }
 
+        // A single moment worth reporting such as a spin or a win or a loss
         [Serializable]
         private struct TelemetryEvent
         {
@@ -32,6 +32,7 @@ namespace SlotGame
             public int payout;
         }
 
+        // These two functions live in the browser code and only exist in a web build
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")]
         private static extern void SlotTelemetry_PushEvent(string jsonPayload);
@@ -40,6 +41,9 @@ namespace SlotGame
         private static extern void SlotTelemetry_SetState(string jsonPayload);
 #endif
 
+        // Takes the current game values and packs them into a snapshot
+        // Then turns it into text and hands it to the web page
+        // Inside the editor or on other platforms this does nothing at all
         public static void PublishState(
             string scene,
             int credits,
@@ -62,6 +66,8 @@ namespace SlotGame
 #endif
         }
 
+        // Works the same way as above but reports one thing that just happened
+        // along with the credits and bet and payout at that moment
         public static void PublishEvent(
             string kind,
             string message,

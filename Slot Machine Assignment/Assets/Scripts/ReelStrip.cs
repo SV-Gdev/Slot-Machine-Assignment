@@ -6,20 +6,23 @@ using UnityEngine.UI;
 
 namespace SlotGame
 {
+    // Controls one reel including its spinning movement and where it finally stops
     public class ReelStrip : MonoBehaviour
     {
         [SerializeField] private RectTransform stripContainer;
         [SerializeField] private List<Image> symbolSlots = new List<Image>();
-        [SerializeField] private Sprite[] symbolSprites; // 0: 7, 1: Cherry, 2: Bell, 3: BAR
+        [SerializeField] private Sprite[] symbolSprites;
         [SerializeField] private float symbolStep = 64f;
         [SerializeField] private float spinSpeed = 900f;
         [SerializeField] private bool scrollDown = true;
 
         private Coroutine spinRoutine;
 
+        // The symbol sitting in the middle and the total number of symbols available
         public int CurrentSymbolIndex { get; private set; }
         public int SymbolCount => symbolSprites != null ? symbolSprites.Length : 0;
 
+        // Places the chosen symbol in the middle and fills the neighbours in order without any animation
         public void SetInitialSymbol(int centerSymbolIndex)
         {
             if (symbolSprites == null || symbolSprites.Length == 0 || symbolSlots.Count == 0) return;
@@ -45,6 +48,7 @@ namespace SlotGame
             }
         }
 
+        // Starts a new spin and cancels the old one if it is still running
         public void SpinTo(int targetSymbolIndex, float duration, Action onComplete = null)
         {
             if (spinRoutine != null)
@@ -55,11 +59,13 @@ namespace SlotGame
             spinRoutine = StartCoroutine(SpinRoutine(targetSymbolIndex, duration, onComplete));
         }
 
+        // Scrolls the reel for the given time and then lands on the result
         private IEnumerator SpinRoutine(int targetSymbolIndex, float duration, Action onComplete)
         {
             float direction = scrollDown ? -1f : 1f;
             float elapsed = 0f;
 
+            // Keep moving a little every frame until the time runs out
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
@@ -68,7 +74,7 @@ namespace SlotGame
                 yield return null;
             }
 
-            // Snap center slot to target symbol and reset strip offset cleanly.
+            // Snap back into place and show the chosen symbol in the middle with its neighbours around it
             if (stripContainer != null)
             {
                 stripContainer.anchoredPosition = Vector2.zero;
@@ -91,9 +97,12 @@ namespace SlotGame
             }
 
             spinRoutine = null;
+            // Let the slot machine know this reel has stopped
             onComplete?.Invoke();
         }
 
+        // Slides the reel and jumps it back after each full step
+        // This makes a few images look like an endless strip
         private void MoveStrip(float deltaY)
         {
             if (stripContainer == null || symbolSlots.Count == 0) return;
@@ -116,6 +125,7 @@ namespace SlotGame
             stripContainer.anchoredPosition = pos;
         }
 
+        // Passes each picture along to the next slot and drops a random new one into the empty end
         private void RotateSprites(bool shiftDown)
         {
             if (symbolSprites == null || symbolSprites.Length == 0) return;
