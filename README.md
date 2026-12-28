@@ -16,7 +16,7 @@ SlotGame pairs an arcade-lounge presentation with a decoupled gameplay and feedb
 
 ## Core Gameplay & Rules
 
-`SlotMachine` seeds non-matching initial reels on startup (preventing an accidental 3-of-a-kind before the first pull), deducts bets or consumes free spins, triggers `LeverAnimator`, spins `reelLeft`, `reelMiddle`, and `reelRight` with staggered durations (`0.80s`, `1.15s`, `1.50s`), and evaluates 3-of-a-kind payouts:
+`SlotMachine` seeds non-matching initial reels on startup (preventing an accidental 3-of-a-kind before the first pull), deducts bets or consumes free spins, triggers `LeverAnimator`, spins `reelLeft`, `reelMiddle`, and `reelRight` concurrently with staggered sequential stops (`0.80s`, `1.35s`, `1.90s`, plus `+0.55s` near-miss tease on `reelRight` when the first two reels match), and evaluates 3-of-a-kind payouts:
 
 | Index | Symbol | Weight | Payout Multiplier | Free Spins |
 | :---: | :--- | :---: | :---: | :---: |
@@ -32,12 +32,22 @@ SlotGame pairs an arcade-lounge presentation with a decoupled gameplay and feedb
 - **Insufficient Credits Sequence:** When `freeSpinsRemaining <= 0` and `credits < betAmount`, `StartSpin` runs `InsufficientCreditsSequence`, displaying `"Not enough credits"`, playing `insufficientCreditsClip`, and gating `BetMenu` for the duration of the clip.
 - **Dedicated Outcome Audio Source:** Uses `feedbackAudioSource` with `PlayOneShot` at `outcomeVolume` so outcome cues stay independent of looping background music.
 
+## Spin Choreography, Anticipation & Visual Feedback
+
+- **Concurrent Spin, Sequential Stop Cascade:** All three reels launch together and lock one at a time (`Reel_left` -> `Reel_middle` -> `Reel_right`) with configurable stagger timings (`0.80s`, `1.35s`, `1.90s`) so outcomes read as a paced reveal rather than a simultaneous freeze.
+- **Near-Miss Anticipation Tease:** When the first two reels match (`r1 == r2`), `SlotMachine.cs` adds a bonus duration (`rightNearMissBonusDuration`, default `0.55s`) to `Reel_right` to heighten suspense before the final stop.
+- **Binary Outcome Glow Polarity:** Replaced per-symbol win-only coloring with a clear emotional signal—pulsing gold (`#FFE28A`) behind matching symbols and on the `JACKPOT` sign for wins, versus a red glow behind the reels on mismatches.
+- **Isolated Marquee Sign Glow (`JackpotSignGlow`):** Uses a twin-layer / cropped overlay approach (`JackpotSignGlow.cs` + `jacky.png`) so the `JACKPOT` arch can pulse independently without washing out `MachineFrame` or clipping nearby UI.
+- **Inspector-Driven Polish Controls:** Timing (`leftSpinDuration`, `middleSpinDuration`, `rightSpinDuration`), `rightNearMissBonusDuration`, and outcome-color fields (`matchGoldColor`, `mismatchRedColor`) are exposed as serialized parameters so tuning and QA iterations happen directly in Unity without code edits.
+
 ## Project Structure (Key Scripts & Scenes)
 
 - `Slot Machine Assignment/Assets/Scenes/MainMenuScene.unity` — Title screen, `PLAY`/`EXIT` flow, and background music setup.
 - `Slot Machine Assignment/Assets/Scenes/SampleScene.unity` — Main slot machine cabinet, reels, lever, `BetMenu`, `MessagePanel`, and `SlotFeedback`.
-- `Slot Machine Assignment/Assets/Scripts/SlotMachine.cs` — Weighted RNG, spin coroutine, payout/free-spin rules, and audio-synced `BetMenu` lock.
+- `Slot Machine Assignment/Assets/Scripts/SlotMachine.cs` — Weighted RNG, concurrent-spin/sequential-stop coroutine, near-miss tease, payout/free-spin rules, and audio-synced `BetMenu` lock.
 - `Slot Machine Assignment/Assets/Scripts/SlotFeedback.cs` — Credits/free-spin formatting, `MessagePanel` updates, win/lose/low-credit clips, and `WaitForOutcomeAudio`.
+- `Slot Machine Assignment/Assets/Scripts/ReelWinGlow.cs` — Pulsing reel backdrop glow driven by binary outcome polarity (gold `#FFE28A` on wins, red on mismatches).
+- `Slot Machine Assignment/Assets/Scripts/JackpotSignGlow.cs` — Isolated marquee arch overlay pulse for the `JACKPOT` sign on 3-of-a-kind wins.
 - `Slot Machine Assignment/Assets/Prefabs/UI/` — Modular UI prefabs (`MainMenuUI` components and shared UI elements).
 - `Slot Machine Assignment/Build/` — Pre-built Unity WebGL output (Brotli-compressed `.br` assets + custom arcade-lounge web wrapper).
 

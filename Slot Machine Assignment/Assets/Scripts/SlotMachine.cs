@@ -24,9 +24,20 @@ namespace SlotGame
         [SerializeField] private SlotFeedback slotFeedback;
         [SerializeField] private BetMenu betMenu;
         [SerializeField] private ReelWinGlow winGlow;
+        [SerializeField] private JackpotSignGlow jackpotGlow;
 
         [SerializeField] private int credits = 1000;
         [SerializeField] private int freeSpinsRemaining = 0;
+
+        [Header("Concurrent Spin, Sequential Stop Timing")]
+        [SerializeField] private float leftSpinDuration = 0.80f;
+        [SerializeField] private float middleSpinDuration = 1.35f;
+        [SerializeField] private float rightSpinDuration = 1.90f;
+        [SerializeField] private float rightNearMissBonusDuration = 0.55f;
+
+        [Header("Outcome Glow Colors")]
+        [SerializeField] private Color matchGoldColor = new Color(1f, 0.89f, 0.54f);
+        [SerializeField] private Color mismatchRedColor = new Color(1f, 0.23f, 0.19f);
 
         // The order here has to match the order of the pictures on the reels
         // A higher weight means the symbol lands more often
@@ -47,6 +58,7 @@ namespace SlotGame
             SeedInitialReels();
             SyncCreditsUI();
             winGlow?.StopGlow();
+            jackpotGlow?.StopGlow();
             PublishTelemetryState(false, false, "Ready");
         }
 
@@ -92,6 +104,7 @@ namespace SlotGame
         {
             IsSpinning = true;
             winGlow?.StopGlow();
+            jackpotGlow?.StopGlow();
             betMenu?.SetInteractable(false);
             PublishTelemetryState(true, true, "Locked for VO (insufficientCreditsClip)");
             SlotTelemetryBridge.PublishEvent("insufficient", message, credits, freeSpinsRemaining, 0, 0);
@@ -115,6 +128,7 @@ namespace SlotGame
         {
             IsSpinning = true;
             winGlow?.StopGlow();
+            jackpotGlow?.StopGlow();
             betMenu?.SetInteractable(false);
             PublishTelemetryState(true, true, "Spinning Reels");
 
@@ -142,14 +156,21 @@ namespace SlotGame
             int r2 = RollWeightedIndex();
             int r3 = RollWeightedIndex();
 
-            // Each reel spins a little longer than the one before it so they stop from left to right
-            bool done1 = false, done2 = false, done3 = false;
-            reelLeft?.SpinTo(r1, 0.80f, () => done1 = true);
-            reelMiddle?.SpinTo(r2, 1.15f, () => done2 = true);
-            reelRight?.SpinTo(r3, 1.50f, () => done3 = true);
+            // Start all three reels together, each with a longer duration so they stop Left -> Middle -> Right
+            float finalRightDuration = rightSpinDuration + (r1 == r2 ? rightNearMissBonusDuration : 0f);
 
-            // Wait here until all three reels have stopped
-            yield return new WaitUntil(() => done1 && done2 && done3);
+            bool done1 = reelLeft == null;
+            bool done2 = reelMiddle == null;
+            bool done3 = reelRight == null;
+
+            reelLeft?.SpinTo(r1, leftSpinDuration, () => done1 = true);
+            reelMiddle?.SpinTo(r2, middleSpinDuration, () => done2 = true);
+            reelRight?.SpinTo(r3, finalRightDuration, () => done3 = true);
+
+            // Wait in order so the outcome flow mirrors Left stops -> Middle stops -> Right stops
+            yield return new WaitUntil(() => done1);
+            yield return new WaitUntil(() => done2);
+            yield return new WaitUntil(() => done3);
 
             float outcomeDuration = 0f;
 
@@ -162,7 +183,8 @@ namespace SlotGame
                 freeSpinsRemaining += hit.freeSpins;
                 SyncCreditsUI();
 
-                winGlow?.PlayGlow(GetGlowColor(r1));
+                winGlow?.PlayGlow(matchGoldColor);
+                jackpotGlow?.Pulse(matchGoldColor);
 
                 string bonusText = hit.freeSpins > 0 ? $" +{hit.freeSpins}FS" : "";
                 string winMessage = $"{hit.name} 3x +{payout}G{bonusText}";
@@ -176,9 +198,12 @@ namespace SlotGame
                     PublishTelemetryState(true, true, "Locked for VO (winClip)");
                 }
             }
-            // Anything else is a loss and we just tell the player to try again
+            // Anything else is a loss: red symbol glow, no jackpot glow, and prompt to try again
             else
             {
+                winGlow?.PlayGlow(mismatchRedColor);
+                jackpotGlow?.StopGlow();
+
                 outcomeDuration = slotFeedback != null
                     ? slotFeedback.ShowLoseMessage("Try again")
                     : 0f;
@@ -199,19 +224,6 @@ namespace SlotGame
             IsSpinning = false;
             betMenu?.SetInteractable(true);
             PublishTelemetryState(false, false, "Ready");
-        }
-
-        // Gives each symbol its own glow colour so wins feel different from each other
-        private Color GetGlowColor(int symbolIndex)
-        {
-            switch (symbolIndex)
-            {
-                case 0: return new Color(1f, 0.89f, 0.54f);
-                case 1: return new Color(1f, 0.30f, 0.30f);
-                case 2: return new Color(1f, 0.78f, 0.25f);
-                case 3: return new Color(0.35f, 0.75f, 1f);
-                default: return new Color(1f, 0.89f, 0.54f);
-            }
         }
 
         // A shortcut for sending the current game values to the web page

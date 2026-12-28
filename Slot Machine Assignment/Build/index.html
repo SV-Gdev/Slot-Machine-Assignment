@@ -96,7 +96,7 @@
             </div>
 
             <div class="cabinet-footer-bar">
-              <span>Staggered Reels: 0.80s / 1.15s / 1.50s &bull; Zero JS RNG Coupling</span>
+              <span>Staggered Reels: 0.80s / 1.35s / 1.90s (+0.55s Near-Miss) &bull; Zero JS RNG Coupling</span>
               <span>WebGL Showcase Ready &bull; Append <code>?hud=0</code> for Pure Cabinet Mode</span>
             </div>
           </div>
@@ -186,7 +186,7 @@
                 <rect x="480" y="64" width="160" height="68" rx="7" fill="#231e4d" stroke="#ffe28a" stroke-opacity="0.4"></rect>
                 <text x="492" y="86" fill="#ffe28a" font-size="12" font-weight="700">SlotMachine.cs</text>
                 <text x="492" y="104" fill="#a49fc4" font-size="11">Weighted RNG + Coroutine</text>
-                <text x="492" y="120" fill="#a49fc4" font-size="11">0.80s / 1.15s / 1.50s</text>
+                <text x="492" y="120" fill="#a49fc4" font-size="11">0.80s / 1.35s / 1.90s</text>
 
                 <rect x="302" y="148" width="338" height="64" rx="7" fill="#100d22" stroke="#ffffff" stroke-opacity="0.12"></rect>
                 <text x="314" y="170" fill="#f4f1ea" font-size="12" font-weight="700">SlotFeedback.cs + MessagePanel</text>
@@ -239,7 +239,8 @@
             <h2>Audio-Synchronized State Machine</h2>
             <ul>
               <li><strong>Startup Seeding:</strong> <code>SeedInitialReels()</code> guarantees non-matching initial reels before the first pull.</li>
-              <li><strong>Staggered Travel:</strong> Reels stop sequentially at <code>0.80s</code>, <code>1.15s</code>, and <code>1.50s</code> after <code>leverAnimator.Pull()</code>.</li>
+              <li><strong>Staggered Travel &amp; Near-Miss Tease:</strong> All three reels launch concurrently and stop sequentially at <code>0.80s</code>, <code>1.35s</code>, and <code>1.90s</code> after <code>leverAnimator.Pull()</code>, adding <code>+0.55s</code> (<code>rightNearMissBonusDuration</code>) when the first two reels match (<code>r1 == r2</code>).</li>
+              <li><strong>Binary Glow Polarity &amp; Marquee:</strong> <code>ReelWinGlow</code> pulses gold (<code>#FFE28A</code>) on wins or red on mismatches, while <code>JackpotSignGlow</code> pulses an isolated cropped overlay over the <code>JACKPOT</code> arch.</li>
               <li><strong>VO Gate (<code>WaitForOutcomeAudio</code>):</strong> Keeps <code>BetMenu</code> locked until <code>winClip</code>, <code>loseClip</code>, or <code>insufficientCreditsClip</code> completes, bounded by <code>clipLength</code> so WebGL audio decode edge cases cannot soft-lock input.</li>
               <li><strong>WebGL <code>Application.Quit()</code> Note:</strong> In <code>MainMenuManager.OnExitClicked()</code>, <code>Application.Quit()</code> is intentionally a browser no-op on WebGL (while stopping Play Mode in Unity Editor via <code>#if UNITY_EDITOR</code>).</li>
             </ul>
